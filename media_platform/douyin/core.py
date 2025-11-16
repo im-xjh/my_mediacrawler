@@ -249,6 +249,7 @@ class DouYinCrawler(AbstractCrawler):
         utils.logger.info("[DouYinCrawler.get_creators_and_videos] Begin get douyin creators")
         utils.logger.info("[DouYinCrawler.get_creators_and_videos] Parsing creator URLs...")
 
+        fetch_videos = config.DY_FETCH_CREATOR_VIDEOS
         for creator_url in config.DY_CREATOR_ID_LIST:
             try:
                 creator_info_parsed = parse_creator_info_from_url(creator_url)
@@ -261,6 +262,10 @@ class DouYinCrawler(AbstractCrawler):
             creator_info: Dict = await self.dy_client.get_user_info(user_id)
             if creator_info:
                 await douyin_store.save_creator(user_id, creator=creator_info)
+
+            if not fetch_videos:
+                utils.logger.info("[DouYinCrawler.get_creators_and_videos] 跳过拉取创作者视频，仅保存用户信息")
+                continue
 
             # Get all video information of the creator
             all_video_list = await self.dy_client.get_all_user_aweme_posts(sec_user_id=user_id, callback=self.fetch_creator_video_detail)
